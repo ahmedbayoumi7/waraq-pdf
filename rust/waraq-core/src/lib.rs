@@ -1,6 +1,16 @@
 uniffi::setup_scaffolding!();
 
-/// Metadata describing the Waraq PDF Rust core engine and its capabilities.
+pub mod document;
+
+pub use document::{
+    BookmarkItem, DocumentMetadata, PageDimensions, RenderedBitmap, SearchHit, WaraqDocument,
+    WaraqError,
+};
+
+/// Pinned upstream `storytold/pdfcraft` commit revision integrated into this build.
+pub const PDFCRAFT_PINNED_REV: &str = "ebbcabe3f90b9dc6a5dbd91cc90500eefda7ae72";
+
+/// Metadata describing the Waraq PDF Rust core engine and its supported exports.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct EngineInfo {
     pub name: String,
@@ -9,7 +19,7 @@ pub struct EngineInfo {
     pub supported_exports: Vec<String>,
 }
 
-/// Hint for selecting an appropriate document viewing layout.
+/// Preferred UI layout mode communicated across the native bridge.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum LayoutHint {
     Auto,
@@ -17,23 +27,26 @@ pub enum LayoutHint {
     Tablet,
 }
 
-/// Returns metadata about the Waraq PDF core engine.
+/// Returns core engine metadata and supported export format identifiers.
 #[uniffi::export]
 pub fn get_engine_info() -> EngineInfo {
     EngineInfo {
         name: "Waraq PDF Core".to_string(),
         version: env!("CARGO_PKG_VERSION").to_string(),
-        pdfcraft_pinned_rev: "pending-phase1".to_string(),
+        pdfcraft_pinned_rev: PDFCRAFT_PINNED_REV.to_string(),
         supported_exports: vec![
-            "png", "jpeg", "txt", "docx", "pptx", "html", "rtf",
-        ]
-        .into_iter()
-        .map(String::from)
-        .collect(),
+            "png".to_string(),
+            "jpeg".to_string(),
+            "txt".to_string(),
+            "docx".to_string(),
+            "pptx".to_string(),
+            "html".to_string(),
+            "rtf".to_string(),
+        ],
     }
 }
 
-/// Performs a lightweight health check confirming the UniFFI bridge is operational.
+/// Returns a lightweight health-check string confirming the native library is loaded.
 #[uniffi::export]
 pub fn engine_health_check() -> String {
     let info = get_engine_info();
@@ -48,24 +61,23 @@ mod tests {
     fn test_engine_info_metadata() {
         let info = get_engine_info();
         assert_eq!(info.name, "Waraq PDF Core");
+        assert_eq!(info.pdfcraft_pinned_rev, PDFCRAFT_PINNED_REV);
+        assert_eq!(info.supported_exports.len(), 7);
         assert!(info.supported_exports.contains(&"png".to_string()));
         assert!(info.supported_exports.contains(&"docx".to_string()));
-        assert_eq!(info.supported_exports.len(), 7);
     }
 
     #[test]
     fn test_health_check_format() {
         let info = get_engine_info();
         let status = engine_health_check();
-        assert!(status.starts_with("ok:"));
-        assert!(status.contains(&info.version));
+        assert_eq!(status, format!("ok:{} v{}", info.name, info.version));
     }
 
     #[test]
     fn test_layout_hint_variants() {
-        let variants = [LayoutHint::Auto, LayoutHint::Mobile, LayoutHint::Tablet];
-        assert_ne!(variants[0], variants[1]);
-        assert_ne!(variants[1], variants[2]);
-        assert_ne!(variants[0], variants[2]);
+        assert_ne!(LayoutHint::Auto, LayoutHint::Mobile);
+        assert_ne!(LayoutHint::Mobile, LayoutHint::Tablet);
+        assert_ne!(LayoutHint::Auto, LayoutHint::Tablet);
     }
 }

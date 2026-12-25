@@ -22,10 +22,29 @@
 
     <string name="reader_title">القارئ</string>
     <string name="reader_empty">افتح مستند PDF من الشاشة الرئيسية لبدء القراءة.</string>
-    <string name="reader_ready">المستند جاهز للعرض (بانتظار دمج محرك المرحلة الأولى).</string>
+    <string name="reader_ready">المستند جاهز للعرض.</string>
+    <string name="reader_loading">جارٍ فتح المستند…</string>
+    <string name="reader_page_counter">صفحة %1$d / %2$d</string>
+    <string name="reader_zoom_label">%1$d%%</string>
+    <string name="reader_search_hint">ابحث داخل المستند…</string>
+    <string name="reader_search_results">%1$d صفحة مطابقة</string>
+    <string name="reader_search_empty">لا توجد نتائج مطابقة</string>
+    <string name="reader_bookmarks">الإشارات المرجعية</string>
+    <string name="reader_no_bookmarks">لا توجد إشارات مرجعية في هذا المستند.</string>
+    <string name="reader_copy_text">نسخ النص</string>
+    <string name="reader_text_copied">تم نسخ نص الصفحة</string>
+    <string name="reader_print">طباعة</string>
+    <string name="reader_share">مشاركة</string>
+    <string name="reader_password_title">ملف PDF محمي</string>
+    <string name="reader_password_hint">أدخل كلمة المرور</string>
+    <string name="reader_password_wrong">كلمة المرور غير صحيحة. حاول مرة أخرى.</string>
+    <string name="reader_unlock">فتح</string>
+    <string name="reader_cancel">إلغاء</string>
+    <string name="reader_error_prefix">تعذر فتح ملف PDF:</string>
+    <string name="reader_pages_sidebar">الصفحات</string>
 
     <string name="tools_title">الأدوات</string>
-    <string name="tools_subtitle">عمليات PDF قادمة دون اتصال مدعومة بمحرك waraq-core</string>
+    <string name="tools_subtitle">عمليات PDF دون اتصال مدعومة بمحرك waraq-core</string>
     <string name="tool_render">تحويل الصفحات إلى صور</string>
     <string name="tool_render_desc">تصدير الصفحات بصيغ PNG أو JPEG</string>
     <string name="tool_convert">تحويل المستند</string>
@@ -36,5 +55,5 @@
     <string name="tool_merge_split_desc">دمج المستندات أو تقسيمها بأمان</string>
 
     <string name="organize_title">التنظيم</string>
-    <string name="organize_subtitle">ستظهر هنا أدوات إعادة ترتيب الصفحات وتدويرها وحذفها بعد تحميل ملف PDF.</string>
+    <string name="organize_subtitle">ستظهر هنا أدوات إعادة ترتيب الصفحات وتدويرها وحذفها في المرحلة الثانية.</string>
 </resources>

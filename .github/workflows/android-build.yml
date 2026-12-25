@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
+        with:
+          submodules: recursive
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -62,14 +64,16 @@ jobs:
         run: |
           cargo ndk -t arm64-v8a -o ../android/app/src/main/jniLibs build \
             -p waraq-core \
+            --lib \
+            --no-default-features \
             --release
 
       - name: Generate UniFFI Kotlin bindings
         working-directory: rust
         run: |
-          cargo build -p waraq-core
+          cargo build -p waraq-core --features cli
           mkdir -p ../android/app/src/main/kotlin
-          cargo run -p waraq-core --bin uniffi-bindgen -- generate \
+          cargo run -p waraq-core --features cli --bin uniffi-bindgen -- generate \
             --library target/debug/libwaraq_core.so \
             --language kotlin \
             --out-dir ../android/app/src/main/kotlin

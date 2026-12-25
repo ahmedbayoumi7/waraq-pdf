@@ -1,3 +1,18 @@
 [workspace]
 members = ["waraq-core"]
 resolver = "2"
+
+# Mirror the rendering-relevant patches from vendor/pdfcraft/Cargo.toml so
+# pdfcraft-render resolves against the exact upstream forks and vendored crates.
+[patch.crates-io]
+krilla = { git = "https://github.com/storytold/craft-libs", rev = "7c33613bb36839aa0d4a471174e29d14babd4b26" }
+hayro = { git = "https://github.com/storytold/craft-libs", rev = "7c33613bb36839aa0d4a471174e29d14babd4b26" }
+hayro-interpret = { git = "https://github.com/storytold/craft-libs", rev = "7c33613bb36839aa0d4a471174e29d14babd4b26" }
+hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "7c33613bb36839aa0d4a471174e29d14babd4b26" }
+hayro-jbig2 = { git = "https://github.com/storytold/craft-libs", rev = "7c33613bb36839aa0d4a471174e29d14babd4b26" }
+hayro-cmap = { git = "https://github.com/storytold/craft-libs", rev = "7c33613bb36839aa0d4a471174e29d14babd4b26" }
+hayro-postscript = { git = "https://github.com/storytold/craft-libs", rev = "7c33613bb36839aa0d4a471174e29d14babd4b26" }
+linesweeper = { git = "https://github.com/storytold/craft-libs", rev = "7c33613bb36839aa0d4a471174e29d14babd4b26" }
+lopdf = { path = "../vendor/pdfcraft/vendor/lopdf" }
+vello_common = { path = "../vendor/pdfcraft/vendor/vello_common" }
+vello_cpu = { path = "../vendor/pdfcraft/vendor/vello_cpu" }

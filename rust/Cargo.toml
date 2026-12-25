@@ -1,0 +1,3 @@
+[workspace]
+members = ["waraq-core"]
+resolver = "2"

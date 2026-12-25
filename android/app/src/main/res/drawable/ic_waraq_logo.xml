@@ -1,52 +1,67 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Warm paper background badge -->
-    <path
-        android:fillColor="#F6F4EF"
-        android:pathData="M24,8 L84,8 C92.84,8 100,15.16 100,24 L100,84 C100,92.84 92.84,100 84,100 L24,100 C15.16,100 8,92.84 8,84 L8,24 C8,15.16 15.16,8 24,8 Z" />
+    <!-- Rounded emerald gradient badge -->
+    <path android:pathData="M24,6 L84,6 C93.94,6 102,14.06 102,24 L102,84 C102,93.94 93.94,102 84,102 L24,102 C14.06,102 6,93.94 6,84 L6,24 C6,14.06 14.06,6 24,6 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="6"
+                android:startY="6"
+                android:endX="102"
+                android:endY="102"
+                android:type="linear">
+                <item android:color="#08332B" android:offset="0.0" />
+                <item android:color="#0E7C66" android:offset="0.62" />
+                <item android:color="#159A80" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
 
-    <!-- Folded page body -->
+    <!-- Subtle diagonal facet -->
     <path
-        android:fillColor="#FFFFFF"
-        android:strokeColor="#1F2B28"
-        android:strokeWidth="2.5"
-        android:strokeLineJoin="round"
-        android:pathData="M30,22 L64,22 L78,36 L78,86 L30,86 Z" />
+        android:fillColor="#18FFFFFF"
+        android:pathData="M24,6 L72,6 L34,102 L24,102 C14.06,102 6,93.94 6,84 L6,24 C6,14.06 14.06,6 24,6 Z" />
 
-    <!-- Folded top-right corner crease -->
+    <!-- Back fanned sheet -->
     <path
-        android:fillColor="#E2DDD3"
-        android:strokeColor="#1F2B28"
-        android:strokeWidth="2.5"
-        android:strokeLineJoin="round"
-        android:pathData="M64,22 L64,36 L78,36 Z" />
+        android:fillColor="#47A7E4D5"
+        android:pathData="M34,26 C34,22.69 36.69,20 40,20 L71,20 C74.31,20 77,22.69 77,26 L77,72 C77,75.31 74.31,78 71,78 L40,78 C36.69,78 34,75.31 34,72 Z" />
 
-    <!-- Amber accent line -->
+    <!-- Middle sheet -->
     <path
-        android:fillColor="#00000000"
-        android:strokeColor="#D97706"
-        android:strokeWidth="4.5"
-        android:strokeLineCap="round"
-        android:pathData="M40,46 L60,46" />
+        android:fillColor="#D4EEE7"
+        android:pathData="M29,31 C29,27.69 31.69,25 35,25 L69,25 C72.31,25 75,27.69 75,31 L75,77 C75,80.31 72.31,83 69,83 L35,83 C31.69,83 29,80.31 29,77 Z" />
 
-    <!-- Subtle paper rule lines -->
+    <!-- Amber bookmark ribbon -->
     <path
-        android:fillColor="#00000000"
-        android:strokeColor="#CFC9BC"
-        android:strokeWidth="3"
-        android:strokeLineCap="round"
-        android:pathData="M40,56 L68,56" />
+        android:fillColor="#F59E0B"
+        android:pathData="M62,25 L73,25 C74.66,25 76,26.34 76,28 L76,45 L69,40 L62,45 Z" />
 
-    <!-- Emerald check mark -->
+    <!-- Front warm-ivory sheet -->
     <path
-        android:fillColor="#00000000"
-        android:strokeColor="#0E7C66"
-        android:strokeWidth="5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M41,70 L49,77 L66,61" />
+        android:fillColor="#FAF8F3"
+        android:pathData="M23,36 C23,32.13 26.13,29 30,29 L67,29 C70.87,29 74,32.13 74,36 L74,81 C74,84.87 70.87,88 67,88 L30,88 C26.13,88 23,84.87 23,81 Z" />
+
+    <!-- Origami geometric W mark (Waraq) -->
+    <path
+        android:fillColor="#149E82"
+        android:pathData="M33,47 L40.5,47 L45.5,67 L41.5,75 L33,47 Z" />
+    <path
+        android:fillColor="#0B5E4E"
+        android:pathData="M41.5,75 L48.5,56 L53,63.5 L46,75 Z" />
+    <path
+        android:fillColor="#0E7C66"
+        android:pathData="M48.5,56 L55.5,75 L59.5,67 L52.5,56 Z" />
+    <path
+        android:fillColor="#0B5E4E"
+        android:pathData="M55.5,75 L63,47 L67.5,47 L59.5,75 Z" />
+
+    <!-- Amber reading highlight dot -->
+    <path
+        android:fillColor="#D97706"
+        android:pathData="M63,37 m-3.2,0 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0" />
 </vector>

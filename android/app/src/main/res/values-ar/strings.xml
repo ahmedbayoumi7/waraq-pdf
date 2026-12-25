@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ورق</string>
+    <string name="app_tagline">قارئ ومحول ومنظم PDF يعمل دون اتصال بالإنترنت</string>
+
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_reader">القارئ</string>
+    <string name="nav_tools">الأدوات</string>
+    <string name="nav_organize">التنظيم</string>
+
+    <string name="action_open_pdf">فتح ملف PDF</string>
+    <string name="action_toggle_layout">التخطيط: %1$s</string>
+    <string name="layout_auto">تلقائي</string>
+    <string name="layout_mobile">هاتف</string>
+    <string name="layout_tablet">لوحي</string>
+
+    <string name="home_selected_file">المستند المحدد</string>
+    <string name="home_no_file">لم يتم اختيار ملف PDF بعد. استخدم زر فتح ملف PDF لاختيار مستند عبر منتقي النظام.</string>
+    <string name="engine_status_title">حالة المحرك الأساسي</string>
+    <string name="engine_status_loaded">محمّل</string>
+    <string name="engine_status_unavailable">غير متاح</string>
+
+    <string name="reader_title">القارئ</string>
+    <string name="reader_empty">افتح مستند PDF من الشاشة الرئيسية لبدء القراءة.</string>
+    <string name="reader_ready">المستند جاهز للعرض (بانتظار دمج محرك المرحلة الأولى).</string>
+
+    <string name="tools_title">الأدوات</string>
+    <string name="tools_subtitle">عمليات PDF قادمة دون اتصال مدعومة بمحرك waraq-core</string>
+    <string name="tool_render">تحويل الصفحات إلى صور</string>
+    <string name="tool_render_desc">تصدير الصفحات بصيغ PNG أو JPEG</string>
+    <string name="tool_convert">تحويل المستند</string>
+    <string name="tool_convert_desc">تحويل PDF إلى DOCX أو PPTX أو HTML أو RTF</string>
+    <string name="tool_extract_text">استخراج النص</string>
+    <string name="tool_extract_text_desc">استخراج النصوص بوضوح دون إنترنت</string>
+    <string name="tool_merge_split">دمج وتقسيم</string>
+    <string name="tool_merge_split_desc">دمج المستندات أو تقسيمها بأمان</string>
+
+    <string name="organize_title">التنظيم</string>
+    <string name="organize_subtitle">ستظهر هنا أدوات إعادة ترتيب الصفحات وتدويرها وحذفها بعد تحميل ملف PDF.</string>
+</resources>

@@ -1,0 +1,52 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Warm paper background badge -->
+    <path
+        android:fillColor="#F6F4EF"
+        android:pathData="M24,8 L84,8 C92.84,8 100,15.16 100,24 L100,84 C100,92.84 92.84,100 84,100 L24,100 C15.16,100 8,92.84 8,84 L8,24 C8,15.16 15.16,8 24,8 Z" />
+
+    <!-- Folded page body -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#1F2B28"
+        android:strokeWidth="2.5"
+        android:strokeLineJoin="round"
+        android:pathData="M30,22 L64,22 L78,36 L78,86 L30,86 Z" />
+
+    <!-- Folded top-right corner crease -->
+    <path
+        android:fillColor="#E2DDD3"
+        android:strokeColor="#1F2B28"
+        android:strokeWidth="2.5"
+        android:strokeLineJoin="round"
+        android:pathData="M64,22 L64,36 L78,36 Z" />
+
+    <!-- Amber accent line -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#D97706"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:pathData="M40,46 L60,46" />
+
+    <!-- Subtle paper rule lines -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#CFC9BC"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M40,56 L68,56" />
+
+    <!-- Emerald check mark -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#0E7C66"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M41,70 L49,77 L66,61" />
+</vector>

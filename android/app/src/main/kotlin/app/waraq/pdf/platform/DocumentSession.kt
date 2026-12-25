@@ -16,7 +16,7 @@ import java.io.Closeable
 import java.nio.ByteBuffer
 import kotlin.math.roundToInt
 
-/** Result of attempting to open a PDF from a SAF URI. */
+/** Result of attempting to open a PDF from a SAF URI or in-memory bytes. */
 sealed interface OpenPdfResult {
     data class Opened(val session: DocumentSession) : OpenPdfResult
     data object NeedsPassword : OpenPdfResult
@@ -25,12 +25,13 @@ sealed interface OpenPdfResult {
 }
 
 /**
- * Owns an open native [WaraqDocument] handle and an in-memory [LruCache] of rendered
- * page [Bitmap]s backed directly by premultiplied RGBA8 buffers from `pdfcraft-render`.
+ * Owns an open native [WaraqDocument] handle, its current in-memory PDF bytes (for Phase 2
+ * organize/save operations), and an [LruCache] of rendered page [Bitmap]s.
  */
 class DocumentSession private constructor(
     val uri: Uri,
     val displayName: String,
+    val sourceBytes: ByteArray,
     val metadata: DocumentMetadata,
     private val document: WaraqDocument,
 ) : Closeable {
@@ -98,6 +99,16 @@ class DocumentSession private constructor(
         }.getOrDefault("")
     }
 
+    suspend fun extractAllText(): String = withContext(Dispatchers.IO) {
+        buildString {
+            for (i in 0 until pageCount) {
+                appendLine("--- Page ${i + 1} ---")
+                appendLine(extractPageText(i))
+                appendLine()
+            }
+        }
+    }
+
     suspend fun search(query: String, maxResults: Int = 50): List<SearchHit> =
         withContext(Dispatchers.IO) {
             if (query.isBlank()) return@withContext emptyList()
@@ -117,23 +128,12 @@ class DocumentSession private constructor(
             return (maxMemoryKb / 6).coerceIn(16 * 1024, 96 * 1024)
         }
 
-        suspend fun openFromUri(
-            context: Context,
+        suspend fun openFromBytes(
+            bytes: ByteArray,
+            displayName: String,
             uri: Uri,
             password: String? = null,
         ): OpenPdfResult = withContext(Dispatchers.IO) {
-            val bytes = runCatching {
-                context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                    ?: error("Could not open input stream")
-            }.getOrElse { err ->
-                return@withContext OpenPdfResult.Failed(err.message ?: "Failed to read PDF")
-            }
-
-            val displayName = uri.lastPathSegment
-                ?.substringAfterLast('/')
-                ?.takeIf { it.isNotBlank() }
-                ?: "document.pdf"
-
             try {
                 System.loadLibrary("waraq_core")
                 val doc = WaraqDocument.open(bytes, password)
@@ -141,6 +141,7 @@ class DocumentSession private constructor(
                     DocumentSession(
                         uri = uri,
                         displayName = displayName,
+                        sourceBytes = bytes,
                         metadata = doc.info(),
                         document = doc,
                     )
@@ -154,6 +155,22 @@ class DocumentSession private constructor(
             } catch (t: Throwable) {
                 OpenPdfResult.Failed(t.message ?: t::class.java.simpleName)
             }
+        }
+
+        suspend fun openFromUri(
+            context: Context,
+            uri: Uri,
+            password: String? = null,
+        ): OpenPdfResult = withContext(Dispatchers.IO) {
+            val bytes = runCatching {
+                context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                    ?: error("Could not open input stream")
+            }.getOrElse { err ->
+                return@withContext OpenPdfResult.Failed(err.message ?: "Failed to read PDF")
+            }
+
+            val displayName = PdfOperations.displayNameForUri(uri)
+            openFromBytes(bytes, displayName, uri, password)
         }
     }
 }

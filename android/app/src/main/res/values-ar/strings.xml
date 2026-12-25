@@ -10,6 +10,8 @@
 
     <string name="action_open_pdf">فتح ملف PDF</string>
     <string name="action_toggle_layout">التخطيط: %1$s</string>
+    <string name="action_run">تنفيذ</string>
+    <string name="action_create">إنشاء</string>
     <string name="layout_auto">تلقائي</string>
     <string name="layout_mobile">هاتف</string>
     <string name="layout_tablet">لوحي</string>
@@ -45,15 +47,41 @@
 
     <string name="tools_title">الأدوات</string>
     <string name="tools_subtitle">عمليات PDF دون اتصال مدعومة بمحرك waraq-core</string>
-    <string name="tool_render">تحويل الصفحات إلى صور</string>
-    <string name="tool_render_desc">تصدير الصفحات بصيغ PNG أو JPEG</string>
-    <string name="tool_convert">تحويل المستند</string>
-    <string name="tool_convert_desc">تحويل PDF إلى DOCX أو PPTX أو HTML أو RTF</string>
-    <string name="tool_extract_text">استخراج النص</string>
-    <string name="tool_extract_text_desc">استخراج النصوص بوضوح دون إنترنت</string>
-    <string name="tool_merge_split">دمج وتقسيم</string>
-    <string name="tool_merge_split_desc">دمج المستندات أو تقسيمها بأمان</string>
+    <string name="tool_combine">دمج ملفات PDF</string>
+    <string name="tool_combine_desc">دمج عدة ملفات PDF في مستند واحد</string>
+    <string name="tool_split">تقسيم PDF</string>
+    <string name="tool_split_desc">تقسيم الملف المفتوح كل عدد محدد من الصفحات</string>
+    <string name="tool_split_every_label">عدد الصفحات في كل ملف</string>
+    <string name="tool_images_to_pdf">صور إلى PDF</string>
+    <string name="tool_images_to_pdf_desc">تحويل صور PNG أو JPEG إلى ملف PDF واحد</string>
+    <string name="tool_text_to_pdf">نص إلى PDF</string>
+    <string name="tool_text_to_pdf_desc">إنشاء مستند PDF جديد من نص عادي</string>
+    <string name="tool_text_body_label">نص المستند</string>
+    <string name="tool_render">تصدير الصفحة كـ PNG</string>
+    <string name="tool_render_desc">حفظ الصفحة الأولى من المستند كصورة PNG</string>
+    <string name="tool_convert">التحويل إلى Office (المرحلة 3)</string>
+    <string name="tool_convert_desc">تصدير DOCX و PPTX و HTML و RTF قادم في المرحلة 3</string>
+    <string name="tool_extract_text">تصدير النص (.txt)</string>
+    <string name="tool_extract_text_desc">حفظ كل النصوص المستخرجة من الملف دون إنترنت</string>
+    <string name="tool_metadata">تعديل البيانات الوصفية</string>
+    <string name="tool_metadata_desc">تعديل العنوان والمؤلف والموضوع والكلمات المفتاحية</string>
+    <string name="meta_title">العنوان</string>
+    <string name="meta_author">المؤلف</string>
+    <string name="meta_subject">الموضوع</string>
+    <string name="meta_keywords">الكلمات المفتاحية</string>
 
     <string name="organize_title">التنظيم</string>
-    <string name="organize_subtitle">ستظهر هنا أدوات إعادة ترتيب الصفحات وتدويرها وحذفها في المرحلة الثانية.</string>
+    <string name="organize_subtitle">افتح ملف PDF لتدوير الصفحات أو نقلها أو إضافتها أو استخراجها أو حذفها.</string>
+    <string name="organize_selected_count">تم تحديد %1$d من %2$d صفحة</string>
+    <string name="organize_save_as">حفظ باسم</string>
+    <string name="organize_rotate">تدوير 90°</string>
+    <string name="organize_move_prev">السابق</string>
+    <string name="organize_move_next">التالي</string>
+    <string name="organize_add_blank">فارغة</string>
+    <string name="organize_extract">استخراج</string>
+    <string name="organize_delete">حذف</string>
+
+    <string name="toast_saved">تم الحفظ بنجاح</string>
+    <string name="toast_split_done">تم التقسيم إلى %1$d ملف PDF (جارٍ حفظ الجزء الأول)</string>
+    <string name="toast_op_failed">فشلت العملية: %1$s</string>
 </resources>

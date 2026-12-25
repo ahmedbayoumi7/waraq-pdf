@@ -20,4 +20,7 @@ cli = ["uniffi/cli"]
 [dependencies]
 uniffi = { version = "0.29" }
 pdfcraft-render = { path = "../../vendor/pdfcraft/crates/render" }
+pdfcraft-cos = { path = "../../vendor/pdfcraft/crates/cos" }
+pdfcraft-organize = { path = "../../vendor/pdfcraft/crates/organize" }
+pdfcraft-create = { path = "../../vendor/pdfcraft/crates/create" }
 thiserror = "2"

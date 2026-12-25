@@ -3,6 +3,7 @@ package app.waraq.pdf
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -23,6 +24,7 @@ import app.waraq.pdf.data.resolveIsTablet
 import app.waraq.pdf.platform.DocumentSession
 import app.waraq.pdf.platform.EngineBridge
 import app.waraq.pdf.platform.OpenPdfResult
+import app.waraq.pdf.platform.PdfOperations
 import app.waraq.pdf.ui.layout.AdaptiveScaffold
 import app.waraq.pdf.ui.layout.WaraqDestination
 import app.waraq.pdf.ui.layout.nextLayoutMode
@@ -58,12 +60,19 @@ class MainActivity : ComponentActivity() {
                     mutableStateOf<String?>(null)
                 }
                 var readerState by remember { mutableStateOf(ReaderUiState()) }
+                var isBusy by remember { mutableStateOf(false) }
 
-                // Ensure native PDF document resources are freed when the composition leaves.
+                // Pending bytes queued for SAF CreateDocument save dialogs.
+                var pendingSaveBytes by remember { mutableStateOf<ByteArray?>(null) }
+
                 DisposableEffect(Unit) {
                     onDispose {
                         readerState.session?.close()
                     }
+                }
+
+                fun showToast(message: String) {
+                    Toast.makeText(applicationContext, message, Toast.LENGTH_SHORT).show()
                 }
 
                 fun openDocument(uri: Uri, password: String? = null) {
@@ -80,16 +89,10 @@ class MainActivity : ComponentActivity() {
                                 readerState = ReaderUiState(session = result.session)
                             }
                             OpenPdfResult.NeedsPassword -> {
-                                readerState = ReaderUiState(
-                                    needsPassword = true,
-                                    wrongPassword = false,
-                                )
+                                readerState = ReaderUiState(needsPassword = true, wrongPassword = false)
                             }
                             OpenPdfResult.WrongPassword -> {
-                                readerState = ReaderUiState(
-                                    needsPassword = true,
-                                    wrongPassword = true,
-                                )
+                                readerState = ReaderUiState(needsPassword = true, wrongPassword = true)
                             }
                             is OpenPdfResult.Failed -> {
                                 readerState = ReaderUiState(errorMessage = result.message)
@@ -98,7 +101,23 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                // SAF document picker launcher for PDFs (no broad storage permission required).
+                fun replaceSessionBytes(newBytes: ByteArray, name: String, uri: Uri, switchToReader: Boolean = false) {
+                    scope.launch {
+                        when (val res = DocumentSession.openFromBytes(newBytes, name, uri)) {
+                            is OpenPdfResult.Opened -> {
+                                readerState.session?.close()
+                                readerState = ReaderUiState(session = res.session)
+                                if (switchToReader) {
+                                    currentDestination = WaraqDestination.READER
+                                }
+                            }
+                            is OpenPdfResult.Failed -> showToast(getString(R.string.toast_op_failed, res.message))
+                            else -> Unit
+                        }
+                    }
+                }
+
+                // SAF launchers
                 val openPdfLauncher = rememberLauncherForActivityResult(
                     contract = ActivityResultContracts.OpenDocument()
                 ) { uri ->
@@ -111,6 +130,92 @@ class MainActivity : ComponentActivity() {
                         }
                         selectedDocumentUri = uri.toString()
                         openDocument(uri)
+                    }
+                }
+
+                val savePdfLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.CreateDocument("application/pdf")
+                ) { uri ->
+                    val bytes = pendingSaveBytes
+                    pendingSaveBytes = null
+                    if (uri != null && bytes != null) {
+                        scope.launch {
+                            PdfOperations.writeUriBytes(applicationContext, uri, bytes)
+                                .onSuccess { showToast(getString(R.string.toast_saved)) }
+                                .onFailure { err ->
+                                    showToast(getString(R.string.toast_op_failed, err.message ?: "error"))
+                                }
+                        }
+                    }
+                }
+
+                val savePngLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.CreateDocument("image/png")
+                ) { uri ->
+                    val bytes = pendingSaveBytes
+                    pendingSaveBytes = null
+                    if (uri != null && bytes != null) {
+                        scope.launch {
+                            PdfOperations.writeUriBytes(applicationContext, uri, bytes)
+                                .onSuccess { showToast(getString(R.string.toast_saved)) }
+                                .onFailure { err ->
+                                    showToast(getString(R.string.toast_op_failed, err.message ?: "error"))
+                                }
+                        }
+                    }
+                }
+
+                val saveTxtLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.CreateDocument("text/plain")
+                ) { uri ->
+                    val bytes = pendingSaveBytes
+                    pendingSaveBytes = null
+                    if (uri != null && bytes != null) {
+                        scope.launch {
+                            PdfOperations.writeUriBytes(applicationContext, uri, bytes)
+                                .onSuccess { showToast(getString(R.string.toast_saved)) }
+                                .onFailure { err ->
+                                    showToast(getString(R.string.toast_op_failed, err.message ?: "error"))
+                                }
+                        }
+                    }
+                }
+
+                val combinePdfsLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.OpenMultipleDocuments()
+                ) { uris ->
+                    if (uris.isNotEmpty()) {
+                        isBusy = true
+                        scope.launch {
+                            PdfOperations.combine(applicationContext, uris)
+                                .onSuccess { merged ->
+                                    pendingSaveBytes = merged
+                                    savePdfLauncher.launch("combined.pdf")
+                                }
+                                .onFailure { err ->
+                                    showToast(getString(R.string.toast_op_failed, err.message ?: "error"))
+                                }
+                            isBusy = false
+                        }
+                    }
+                }
+
+                val imagesToPdfLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.OpenMultipleDocuments()
+                ) { uris ->
+                    if (uris.isNotEmpty()) {
+                        isBusy = true
+                        scope.launch {
+                            PdfOperations.imagesToPdf(applicationContext, uris)
+                                .onSuccess { created ->
+                                    pendingSaveBytes = created
+                                    savePdfLauncher.launch("images.pdf")
+                                }
+                                .onFailure { err ->
+                                    showToast(getString(R.string.toast_op_failed, err.message ?: "error"))
+                                }
+                            isBusy = false
+                        }
                     }
                 }
 
@@ -128,6 +233,7 @@ class MainActivity : ComponentActivity() {
                         scope.launch { layoutPreferences.setLayoutMode(nextMode) }
                     },
                 ) {
+                    val session = readerState.session
                     when (currentDestination) {
                         WaraqDestination.HOME -> HomeScreen(
                             selectedDocumentUri = selectedDocumentUri,
@@ -147,8 +253,156 @@ class MainActivity : ComponentActivity() {
                                 readerState = ReaderUiState()
                             },
                         )
-                        WaraqDestination.TOOLS -> ToolsScreen()
-                        WaraqDestination.ORGANIZE -> OrganizeScreen()
+                        WaraqDestination.TOOLS -> ToolsScreen(
+                            session = session,
+                            isBusy = isBusy,
+                            onCombinePdfsClick = {
+                                combinePdfsLauncher.launch(arrayOf("application/pdf"))
+                            },
+                            onSplitPdfClick = { pagesPerFile ->
+                                val s = session ?: return@ToolsScreen
+                                isBusy = true
+                                scope.launch {
+                                    PdfOperations.splitEvery(s.sourceBytes, pagesPerFile)
+                                        .onSuccess { parts ->
+                                            if (parts.isNotEmpty()) {
+                                                showToast(getString(R.string.toast_split_done, parts.size))
+                                                pendingSaveBytes = parts.first()
+                                                savePdfLauncher.launch("part_1.pdf")
+                                            }
+                                        }
+                                        .onFailure { err ->
+                                            showToast(getString(R.string.toast_op_failed, err.message ?: "error"))
+                                        }
+                                    isBusy = false
+                                }
+                            },
+                            onImagesToPdfClick = {
+                                imagesToPdfLauncher.launch(arrayOf("image/*"))
+                            },
+                            onTextToPdfSubmit = { title, text ->
+                                isBusy = true
+                                scope.launch {
+                                    PdfOperations.textToPdf(title, text)
+                                        .onSuccess { created ->
+                                            pendingSaveBytes = created
+                                            savePdfLauncher.launch("${title.take(24).ifBlank { "document" }}.pdf")
+                                        }
+                                        .onFailure { err ->
+                                            showToast(getString(R.string.toast_op_failed, err.message ?: "error"))
+                                        }
+                                    isBusy = false
+                                }
+                            },
+                            onExportPagePngClick = {
+                                val s = session ?: return@ToolsScreen
+                                isBusy = true
+                                scope.launch {
+                                    val bmp = s.renderPageBitmap(pageIndex = 0, scale = 2.0f, preview = false)
+                                    if (bmp != null) {
+                                        pendingSaveBytes = PdfOperations.compressBitmapToPng(bmp)
+                                        savePngLauncher.launch("${s.displayName.removeSuffix(".pdf")}_p1.png")
+                                    } else {
+                                        showToast(getString(R.string.toast_op_failed, "render failed"))
+                                    }
+                                    isBusy = false
+                                }
+                            },
+                            onExportTextClick = {
+                                val s = session ?: return@ToolsScreen
+                                isBusy = true
+                                scope.launch {
+                                    val allText = s.extractAllText()
+                                    pendingSaveBytes = allText.toByteArray(Charsets.UTF_8)
+                                    saveTxtLauncher.launch("${s.displayName.removeSuffix(".pdf")}.txt")
+                                    isBusy = false
+                                }
+                            },
+                            onUpdateMetadataSubmit = { title, author, subject, keywords ->
+                                val s = session ?: return@ToolsScreen
+                                isBusy = true
+                                scope.launch {
+                                    PdfOperations.updateMetadata(
+                                        bytes = s.sourceBytes,
+                                        title = title.ifBlank { null },
+                                        author = author.ifBlank { null },
+                                        subject = subject.ifBlank { null },
+                                        keywords = keywords.ifBlank { null },
+                                    ).onSuccess { updated ->
+                                        replaceSessionBytes(updated, s.displayName, s.uri)
+                                        pendingSaveBytes = updated
+                                        savePdfLauncher.launch("updated_${s.displayName}")
+                                    }.onFailure { err ->
+                                        showToast(getString(R.string.toast_op_failed, err.message ?: "error"))
+                                    }
+                                    isBusy = false
+                                }
+                            },
+                        )
+                        WaraqDestination.ORGANIZE -> OrganizeScreen(
+                            session = session,
+                            isTablet = isTablet,
+                            isBusy = isBusy,
+                            onOpenPdfClick = launchPdfPicker,
+                            onRotateSelected = { indices ->
+                                val s = session ?: return@OrganizeScreen
+                                isBusy = true
+                                scope.launch {
+                                    PdfOperations.rotatePages(s.sourceBytes, indices, 90)
+                                        .onSuccess { updated -> replaceSessionBytes(updated, s.displayName, s.uri) }
+                                        .onFailure { err -> showToast(getString(R.string.toast_op_failed, err.message ?: "error")) }
+                                    isBusy = false
+                                }
+                            },
+                            onDeleteSelected = { indices ->
+                                val s = session ?: return@OrganizeScreen
+                                isBusy = true
+                                scope.launch {
+                                    PdfOperations.deletePages(s.sourceBytes, indices)
+                                        .onSuccess { updated -> replaceSessionBytes(updated, s.displayName, s.uri) }
+                                        .onFailure { err -> showToast(getString(R.string.toast_op_failed, err.message ?: "error")) }
+                                    isBusy = false
+                                }
+                            },
+                            onMoveSelected = { indices, toIndex ->
+                                val s = session ?: return@OrganizeScreen
+                                isBusy = true
+                                scope.launch {
+                                    PdfOperations.movePages(s.sourceBytes, indices, toIndex)
+                                        .onSuccess { updated -> replaceSessionBytes(updated, s.displayName, s.uri) }
+                                        .onFailure { err -> showToast(getString(R.string.toast_op_failed, err.message ?: "error")) }
+                                    isBusy = false
+                                }
+                            },
+                            onInsertBlankPage = { atIndex ->
+                                val s = session ?: return@OrganizeScreen
+                                isBusy = true
+                                scope.launch {
+                                    PdfOperations.insertBlankPage(s.sourceBytes, atIndex)
+                                        .onSuccess { updated -> replaceSessionBytes(updated, s.displayName, s.uri) }
+                                        .onFailure { err -> showToast(getString(R.string.toast_op_failed, err.message ?: "error")) }
+                                    isBusy = false
+                                }
+                            },
+                            onExtractSelected = { indices ->
+                                val s = session ?: return@OrganizeScreen
+                                isBusy = true
+                                scope.launch {
+                                    PdfOperations.extractPages(s.sourceBytes, indices)
+                                        .onSuccess { extracted ->
+                                            pendingSaveBytes = extracted
+                                            savePdfLauncher.launch("extracted_${s.displayName}")
+                                        }
+                                        .onFailure { err -> showToast(getString(R.string.toast_op_failed, err.message ?: "error")) }
+                                    isBusy = false
+                                }
+                            },
+                            onSaveAsClick = {
+                                val s = session ?: return@OrganizeScreen
+                                pendingSaveBytes = s.sourceBytes
+                                savePdfLauncher.launch("edited_${s.displayName}")
+                            },
+                        )
                     }
                 }
             }

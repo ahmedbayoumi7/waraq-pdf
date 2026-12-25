@@ -10,6 +10,8 @@
 
     <string name="action_open_pdf">Open PDF</string>
     <string name="action_toggle_layout">Layout: %1$s</string>
+    <string name="action_run">Run</string>
+    <string name="action_create">Create</string>
     <string name="layout_auto">Auto</string>
     <string name="layout_mobile">Mobile</string>
     <string name="layout_tablet">Tablet</string>
@@ -45,15 +47,41 @@
 
     <string name="tools_title">Tools</string>
     <string name="tools_subtitle">Offline PDF workflows powered by waraq-core</string>
-    <string name="tool_render">Render Pages</string>
-    <string name="tool_render_desc">Export pages to PNG or JPEG images</string>
-    <string name="tool_convert">Convert Document</string>
-    <string name="tool_convert_desc">Convert PDF to DOCX, PPTX, HTML, or RTF</string>
-    <string name="tool_extract_text">Extract Text</string>
-    <string name="tool_extract_text_desc">Extract clean text content offline</string>
-    <string name="tool_merge_split">Merge &amp; Split</string>
-    <string name="tool_merge_split_desc">Combine or split documents safely</string>
+    <string name="tool_combine">Combine PDFs</string>
+    <string name="tool_combine_desc">Merge multiple PDF files into one document</string>
+    <string name="tool_split">Split PDF</string>
+    <string name="tool_split_desc">Divide the open PDF into chunks every N pages</string>
+    <string name="tool_split_every_label">Pages per file</string>
+    <string name="tool_images_to_pdf">Images to PDF</string>
+    <string name="tool_images_to_pdf_desc">Convert PNG or JPEG images into a single PDF</string>
+    <string name="tool_text_to_pdf">Text to PDF</string>
+    <string name="tool_text_to_pdf_desc">Create a clean PDF document from plain text</string>
+    <string name="tool_text_body_label">Document text</string>
+    <string name="tool_render">Export Page as PNG</string>
+    <string name="tool_render_desc">Save the first page of the open PDF as a PNG image</string>
+    <string name="tool_convert">Convert to Office (Phase 3)</string>
+    <string name="tool_convert_desc">DOCX, PPTX, HTML, and RTF export coming in Phase 3</string>
+    <string name="tool_extract_text">Export Text (.txt)</string>
+    <string name="tool_extract_text_desc">Save all extracted text from the open PDF offline</string>
+    <string name="tool_metadata">Edit Metadata</string>
+    <string name="tool_metadata_desc">Update title, author, subject, and keywords</string>
+    <string name="meta_title">Title</string>
+    <string name="meta_author">Author</string>
+    <string name="meta_subject">Subject</string>
+    <string name="meta_keywords">Keywords</string>
 
     <string name="organize_title">Organize</string>
-    <string name="organize_subtitle">Page reordering, rotation, and cleanup will appear here in Phase 2.</string>
+    <string name="organize_subtitle">Open a PDF to rotate, move, insert, extract, or delete pages.</string>
+    <string name="organize_selected_count">%1$d selected of %2$d pages</string>
+    <string name="organize_save_as">Save As</string>
+    <string name="organize_rotate">Rotate 90°</string>
+    <string name="organize_move_prev">Prev</string>
+    <string name="organize_move_next">Next</string>
+    <string name="organize_add_blank">Blank</string>
+    <string name="organize_extract">Extract</string>
+    <string name="organize_delete">Delete</string>
+
+    <string name="toast_saved">Saved successfully</string>
+    <string name="toast_split_done">Split into %1$d PDF files (saving first part)</string>
+    <string name="toast_op_failed">Operation failed: %1$s</string>
 </resources>

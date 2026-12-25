@@ -1,10 +1,16 @@
 uniffi::setup_scaffolding!();
 
 pub mod document;
+pub mod ops;
 
 pub use document::{
     BookmarkItem, DocumentMetadata, PageDimensions, RenderedBitmap, SearchHit, WaraqDocument,
     WaraqError,
+};
+pub use ops::{
+    combine_pdfs, create_pdf_from_images, create_pdf_from_text, delete_pdf_pages,
+    extract_pdf_pages, insert_blank_pdf_page, move_pdf_pages, rotate_pdf_pages, split_pdf_every,
+    update_pdf_metadata, PdfSourceInput,
 };
 
 /// Pinned upstream `storytold/pdfcraft` commit revision integrated into this build.

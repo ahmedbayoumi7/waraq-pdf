@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
@@ -165,7 +167,10 @@ fun ReaderScreen(
                     modifier = Modifier.padding(start = 8.dp),
                 )
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                ) {
                     IconButton(onClick = { zoom = (zoom - 0.25f).coerceAtLeast(1f) }) {
                         Icon(Icons.Rounded.ZoomOut, contentDescription = null)
                     }
@@ -302,7 +307,7 @@ fun ReaderScreen(
                             contentPadding = PaddingValues(8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            items(session.pages, key = { "thumb-${it.index}" }) { page ->
+                            items(session.pages, key = { "thumb-${it.index.toInt()}" }) { page ->
                                 val selected = page.index.toInt() == currentPageIndex
                                 Surface(
                                     color = if (selected) {
@@ -360,7 +365,7 @@ fun ReaderScreen(
                         scaleY = zoom,
                     ),
             ) {
-                items(session.pages, key = { it.index }) { page ->
+                items(session.pages, key = { it.index.toInt() }) { page ->
                     PdfPageCard(
                         session = session,
                         page = page,
@@ -441,12 +446,13 @@ private fun PdfPageCard(
     page: PageDimensions,
     renderScale: Float,
 ) {
+    val pageIdx = page.index.toInt()
     val aspect = (page.widthPt / page.heightPt.coerceAtLeast(1f)).coerceIn(0.4f, 2.5f)
-    var bitmap by remember(session, page.index) { mutableStateOf<Bitmap?>(null) }
+    var bitmap by remember(session, pageIdx) { mutableStateOf<Bitmap?>(null) }
 
-    LaunchedEffect(session, page.index, renderScale) {
+    LaunchedEffect(session, pageIdx, renderScale) {
         bitmap = session.renderPageBitmap(
-            pageIndex = page.index.toInt(),
+            pageIndex = pageIdx,
             scale = renderScale,
             preview = false,
         )

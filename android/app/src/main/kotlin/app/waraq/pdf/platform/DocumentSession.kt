@@ -50,7 +50,15 @@ class DocumentSession private constructor(
         scale: Float,
         preview: Boolean = false,
     ): Bitmap? = withContext(Dispatchers.IO) {
-        val bucket = (scale * 100f).roundToInt().coerceIn(25, 400)
+        val pageDims = metadata.pages.getOrNull(pageIndex)
+        val clampedScale = if (pageDims != null) {
+            val maxPt = maxOf(pageDims.widthPt, pageDims.heightPt, 1f)
+            val maxAllowedScale = (2048f / maxPt).coerceIn(0.25f, 3.0f)
+            minOf(scale, maxAllowedScale)
+        } else {
+            scale
+        }
+        val bucket = (clampedScale * 100f).roundToInt().coerceIn(25, 300)
         val cacheKey = "$pageIndex:$bucket:${if (preview) 1 else 0}"
         bitmapCache.get(cacheKey)?.let { cached ->
             if (!cached.isRecycled) return@withContext cached
@@ -66,13 +74,20 @@ class DocumentSession private constructor(
 
         val width = rendered.width.toInt()
         val height = rendered.height.toInt()
-        val expectedBytes = width * height * 4
-        if (width <= 0 || height <= 0 || rendered.rgba.size < expectedBytes) {
+        val expectedBytesLong = width.toLong() * height.toLong() * 4L
+        if (width <= 0 || height <= 0 || expectedBytesLong <= 0L || expectedBytesLong > Int.MAX_VALUE) {
+            return@withContext null
+        }
+        val expectedBytes = expectedBytesLong.toInt()
+        if (rendered.rgba.size < expectedBytes) {
             return@withContext null
         }
 
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        bitmap.copyPixelsFromBuffer(ByteBuffer.wrap(rendered.rgba, 0, expectedBytes))
+        val bitmap = runCatching {
+            Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { bmp ->
+                bmp.copyPixelsFromBuffer(ByteBuffer.wrap(rendered.rgba, 0, expectedBytes))
+            }
+        }.getOrNull() ?: return@withContext null
         bitmapCache.put(cacheKey, bitmap)
         bitmap
     }

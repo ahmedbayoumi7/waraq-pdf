@@ -7,27 +7,27 @@ use pdfcraft_render::{
 /// Error types surfaced across UniFFI to Kotlin.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error, uniffi::Error)]
 pub enum WaraqError {
-    #[error("The file is not a readable PDF: {message}")]
-    InvalidDocument { message: String },
+    #[error("The file is not a readable PDF: {reason}")]
+    InvalidDocument { reason: String },
     #[error("This PDF is protected by a password.")]
     NeedsPassword,
     #[error("The password is incorrect.")]
     WrongPassword,
-    #[error("Unsupported PDF feature: {message}")]
-    Unsupported { message: String },
+    #[error("Unsupported PDF feature: {reason}")]
+    Unsupported { reason: String },
     #[error("Page index {index} is out of range (page count: {page_count}).")]
     PageOutOfRange { index: u32, page_count: u32 },
-    #[error("Failed to render page: {message}")]
-    RenderFailed { message: String },
+    #[error("Failed to render page: {reason}")]
+    RenderFailed { reason: String },
 }
 
 impl From<OpenError> for WaraqError {
     fn from(err: OpenError) -> Self {
         match err {
-            OpenError::Invalid(message) => Self::InvalidDocument { message },
+            OpenError::Invalid(reason) => Self::InvalidDocument { reason },
             OpenError::NeedsPassword => Self::NeedsPassword,
             OpenError::WrongPassword => Self::WrongPassword,
-            OpenError::Unsupported(message) => Self::Unsupported { message },
+            OpenError::Unsupported(reason) => Self::Unsupported { reason },
         }
     }
 }
@@ -172,7 +172,7 @@ impl WaraqDocument {
                 .tag_counter
                 .lock()
                 .map_err(|_| WaraqError::RenderFailed {
-                    message: "tag mutex poisoned".to_string(),
+                    reason: "tag mutex poisoned".to_string(),
                 })?;
             *t = t.wrapping_add(1);
             *t
@@ -189,11 +189,11 @@ impl WaraqDocument {
             .renderer
             .lock()
             .map_err(|_| WaraqError::RenderFailed {
-                message: "renderer mutex poisoned".to_string(),
+                reason: "renderer mutex poisoned".to_string(),
             })?;
         let rendered = renderer.render(req);
         if let Some(err) = rendered.error {
-            return Err(WaraqError::RenderFailed { message: err });
+            return Err(WaraqError::RenderFailed { reason: err });
         }
         Ok(RenderedBitmap {
             page_index,
@@ -223,11 +223,11 @@ impl WaraqDocument {
             .renderer
             .lock()
             .map_err(|_| WaraqError::RenderFailed {
-                message: "renderer mutex poisoned".to_string(),
+                reason: "renderer mutex poisoned".to_string(),
             })?;
         let rendered = renderer.render(req);
         if let Some(err) = rendered.error {
-            return Err(WaraqError::RenderFailed { message: err });
+            return Err(WaraqError::RenderFailed { reason: err });
         }
         Ok(rendered
             .text

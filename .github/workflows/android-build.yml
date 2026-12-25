@@ -65,13 +65,14 @@ jobs:
             --release
 
       - name: Generate UniFFI Kotlin bindings
+        working-directory: rust
         run: |
-          cargo build --manifest-path rust/Cargo.toml -p waraq-core
-          mkdir -p android/app/src/main/kotlin
-          cargo run --manifest-path rust/Cargo.toml -p waraq-core --bin uniffi-bindgen -- generate \
-            --library rust/target/debug/libwaraq_core.so \
+          cargo build -p waraq-core
+          mkdir -p ../android/app/src/main/kotlin
+          cargo run -p waraq-core --bin uniffi-bindgen -- generate \
+            --library target/debug/libwaraq_core.so \
             --language kotlin \
-            --out-dir android/app/src/main/kotlin
+            --out-dir ../android/app/src/main/kotlin
 
       - name: Set up Gradle 8.10.2
         uses: gradle/actions/setup-gradle@v4

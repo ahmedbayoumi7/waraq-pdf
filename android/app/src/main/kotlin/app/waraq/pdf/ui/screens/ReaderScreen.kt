@@ -6,10 +6,17 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculateCentroidSize
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -63,12 +70,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
@@ -79,6 +89,7 @@ import app.waraq.pdf.platform.DocumentSession
 import kotlinx.coroutines.launch
 import uniffi.waraq_core.PageDimensions
 import uniffi.waraq_core.SearchHit
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** UI state for the real PDF reader screen. */
@@ -89,6 +100,9 @@ data class ReaderUiState(
     val wrongPassword: Boolean = false,
     val session: DocumentSession? = null,
 )
+
+private const val MIN_ZOOM = 1f
+private const val MAX_ZOOM = 5f
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -132,16 +146,43 @@ fun ReaderScreen(
 
     val listState = rememberLazyListState()
     val currentPageIndex by remember {
-        derivedStateOf { listState.firstVisibleItemIndex.coerceIn(0, (session.pageCount - 1).coerceAtLeast(0)) }
+        derivedStateOf {
+            listState.firstVisibleItemIndex.coerceIn(0, (session.pageCount - 1).coerceAtLeast(0))
+        }
     }
 
-    var zoom by remember { mutableFloatStateOf(1f) }
+    var zoom by remember { mutableFloatStateOf(MIN_ZOOM) }
+    var panX by remember { mutableFloatStateOf(0f) }
+    var panY by remember { mutableFloatStateOf(0f) }
     var showSearch by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var searchHits by remember { mutableStateOf<List<SearchHit>>(emptyList()) }
     var showBookmarks by remember { mutableStateOf(false) }
 
+    val renderScale by remember {
+        derivedStateOf {
+            when {
+                zoom <= 1.25f -> 1.5f
+                zoom <= 2.25f -> 2.0f
+                else -> 2.75f
+            }
+        }
+    }
+
     val copiedToast = stringResource(R.string.reader_text_copied)
+
+    fun clampPan(rawX: Float, rawY: Float, currentZoom: Float, widthPx: Float, heightPx: Float): Pair<Float, Float> {
+        if (currentZoom <= MIN_ZOOM + 0.01f) return 0f to 0f
+        val maxX = ((currentZoom - 1f) * widthPx) / 2f
+        val maxY = ((currentZoom - 1f) * heightPx) / 2f
+        return rawX.coerceIn(-maxX, maxX) to rawY.coerceIn(-maxY, maxY)
+    }
+
+    fun resetZoom() {
+        zoom = MIN_ZOOM
+        panX = 0f
+        panY = 0f
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         // Compact reader action bar
@@ -171,14 +212,27 @@ fun ReaderScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                 ) {
-                    IconButton(onClick = { zoom = (zoom - 0.25f).coerceAtLeast(1f) }) {
+                    IconButton(onClick = {
+                        val next = (zoom - 0.5f).coerceIn(MIN_ZOOM, MAX_ZOOM)
+                        zoom = next
+                        if (next <= MIN_ZOOM + 0.01f) {
+                            panX = 0f
+                            panY = 0f
+                        }
+                    }) {
                         Icon(Icons.Rounded.ZoomOut, contentDescription = null)
                     }
                     Text(
                         text = stringResource(R.string.reader_zoom_label, (zoom * 100f).roundToInt()),
                         style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .clickable { resetZoom() }
+                            .padding(horizontal = 6.dp, vertical = 4.dp),
                     )
-                    IconButton(onClick = { zoom = (zoom + 0.25f).coerceAtMost(3f) }) {
+                    IconButton(onClick = {
+                        zoom = (zoom + 0.5f).coerceIn(MIN_ZOOM, MAX_ZOOM)
+                    }) {
                         Icon(Icons.Rounded.ZoomIn, contentDescription = null)
                     }
                     IconButton(onClick = { showSearch = !showSearch }) {
@@ -258,6 +312,7 @@ fun ReaderScreen(
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(8.dp))
                                         .clickable {
+                                            resetZoom()
                                             scope.launch {
                                                 listState.animateScrollToItem(hit.pageIndex.toInt())
                                             }
@@ -286,7 +341,7 @@ fun ReaderScreen(
             HorizontalDivider()
         }
 
-        // Main Reader Body: Optional Tablet Pages Sidebar + Scrollable PDF Canvas
+        // Main Reader Body: Optional Tablet Pages Sidebar + Free Zoom/Pan PDF Canvas
         Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
             if (isTablet) {
                 Surface(
@@ -328,6 +383,7 @@ fun ReaderScreen(
                                             shape = RoundedCornerShape(10.dp),
                                         )
                                         .clickable {
+                                            resetZoom()
                                             scope.launch {
                                                 listState.animateScrollToItem(page.index.toInt())
                                             }
@@ -345,32 +401,147 @@ fun ReaderScreen(
                 }
             }
 
-            LazyColumn(
-                state = listState,
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+            BoxWithConstraints(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
-                    .pointerInput(Unit) {
-                        detectTransformGestures { _, _, gestureZoom, _ ->
-                            if (gestureZoom != 1f) {
-                                zoom = (zoom * gestureZoom).coerceIn(1f, 3f)
+                    .clipToBounds()
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)),
+            ) {
+                val density = LocalDensity.current
+                val viewportWidthPx = with(density) { maxWidth.toPx() }
+                val viewportHeightPx = with(density) { maxHeight.toPx() }
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        // Double-tap anywhere to zoom straight into that point (or reset to 1x)
+                        .pointerInput(viewportWidthPx, viewportHeightPx) {
+                            detectTapGestures(
+                                onDoubleTap = { tapOffset ->
+                                    if (zoom > MIN_ZOOM + 0.1f) {
+                                        resetZoom()
+                                    } else {
+                                        val targetZoom = 2.5f
+                                        val centerX = viewportWidthPx / 2f
+                                        val centerY = viewportHeightPx / 2f
+                                        val rawPanX = (centerX - tapOffset.x) * (targetZoom - 1f)
+                                        val rawPanY = (centerY - tapOffset.y) * (targetZoom - 1f)
+                                        val (cx, cy) = clampPan(
+                                            rawPanX,
+                                            rawPanY,
+                                            targetZoom,
+                                            viewportWidthPx,
+                                            viewportHeightPx,
+                                        )
+                                        zoom = targetZoom
+                                        panX = cx
+                                        panY = cy
+                                    }
+                                },
+                            )
+                        }
+                        // Free 2-finger focal-point pinch zoom + 1-finger pan when zoomed in
+                        .pointerInput(viewportWidthPx, viewportHeightPx) {
+                            awaitEachGesture {
+                                awaitFirstDown(requireUnconsumed = false)
+                                var pastTouchSlop = false
+                                val touchSlop = viewConfiguration.touchSlop
+                                var zoomChangeAccum = 1f
+                                var panXAccum = 0f
+                                var panYAccum = 0f
+
+                                do {
+                                    val event = awaitPointerEvent()
+                                    val activePointers = event.changes.count { it.pressed }
+                                    val zoomChange = event.calculateZoom()
+                                    val panChange = event.calculatePan()
+
+                                    // Multi-touch pinch zoom OR 1-finger panning while zoomed in
+                                    if (activePointers >= 2 || zoom > MIN_ZOOM + 0.01f) {
+                                        if (!pastTouchSlop) {
+                                            zoomChangeAccum *= zoomChange
+                                            panXAccum += panChange.x
+                                            panYAccum += panChange.y
+                                            val centroidSize = event.calculateCentroidSize(useCurrent = false)
+                                            val zoomMotion = abs(1f - zoomChangeAccum) * centroidSize
+                                            val panMotion = kotlin.math.hypot(panXAccum, panYAccum)
+                                            if (zoomMotion > touchSlop || panMotion > touchSlop) {
+                                                pastTouchSlop = true
+                                            }
+                                        }
+
+                                        if (pastTouchSlop) {
+                                            val oldZoom = zoom
+                                            val newZoom = (oldZoom * zoomChange).coerceIn(MIN_ZOOM, MAX_ZOOM)
+                                            val zoomRatio = newZoom / oldZoom
+
+                                            // Focal point relative to viewport center so zoom happens where fingers are
+                                            val centroid = event.calculateCentroid(useCurrent = true)
+                                            val centerX = viewportWidthPx / 2f
+                                            val centerY = viewportHeightPx / 2f
+                                            val focusX = centroid.x - centerX
+                                            val focusY = centroid.y - centerY
+
+                                            val rawNewPanX = if (activePointers >= 2) {
+                                                (panX - focusX) * zoomRatio + focusX + panChange.x
+                                            } else {
+                                                panX + panChange.x
+                                            }
+                                            val rawNewPanY = if (activePointers >= 2) {
+                                                (panY - focusY) * zoomRatio + focusY + panChange.y
+                                            } else {
+                                                panY + panChange.y
+                                            }
+
+                                            val (clampedX, clampedY) = clampPan(
+                                                rawNewPanX,
+                                                rawNewPanY,
+                                                newZoom,
+                                                viewportWidthPx,
+                                                viewportHeightPx,
+                                            )
+
+                                            zoom = newZoom
+                                            panX = clampedX
+                                            panY = clampedY
+
+                                            // Consume gesture so LazyColumn doesn't steal pinch/pan
+                                            if (activePointers >= 2 || oldZoom > MIN_ZOOM + 0.01f) {
+                                                event.changes.forEach { change ->
+                                                    if (change.positionChanged()) {
+                                                        change.consume()
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                } while (event.changes.any { it.pressed })
                             }
+                        },
+                ) {
+                    LazyColumn(
+                        state = listState,
+                        userScrollEnabled = zoom <= MIN_ZOOM + 0.01f,
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .graphicsLayer {
+                                scaleX = zoom
+                                scaleY = zoom
+                                translationX = panX
+                                translationY = panY
+                            },
+                    ) {
+                        items(session.pages, key = { it.index.toInt() }) { page ->
+                            PdfPageCard(
+                                session = session,
+                                page = page,
+                                renderScale = renderScale,
+                            )
                         }
                     }
-                    .graphicsLayer(
-                        scaleX = zoom,
-                        scaleY = zoom,
-                    ),
-            ) {
-                items(session.pages, key = { it.index.toInt() }) { page ->
-                    PdfPageCard(
-                        session = session,
-                        page = page,
-                        renderScale = (1.5f * zoom).coerceIn(1.0f, 3.0f),
-                    )
                 }
             }
         }
@@ -409,6 +580,7 @@ fun ReaderScreen(
                                     .clickable(enabled = bm.pageIndex != null) {
                                         bm.pageIndex?.let { idx ->
                                             showBookmarks = false
+                                            resetZoom()
                                             scope.launch {
                                                 listState.animateScrollToItem(idx.toInt())
                                             }

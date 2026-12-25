@@ -1,0 +1,27 @@
+# Rust build outputs (keep Cargo.lock tracked for reproducible builds)
+rust/target/
+target/
+
+# Android / Gradle build outputs & local config
+.gradle/
+android/**/build/
+build/
+local.properties
+*.jks
+*.keystore
+*.apk
+*.aab
+android/app/src/main/jniLibs/
+
+# Generated UniFFI Kotlin bindings
+android/app/src/main/kotlin/uniffi/
+
+# IDE & editor files
+.idea/
+*.iml
+
+# Local agent workflow artifacts
+.superpowers/
+
+# OS files
+.DS_Store

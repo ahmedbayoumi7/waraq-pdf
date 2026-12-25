@@ -1,0 +1,27 @@
+NOTICE
+======
+
+Waraq PDF (ورق)
+---------------
+Waraq PDF is an independent native Android application with original branding,
+visual identity, icons, and user interface.
+
+Upstream Engine Attribution
+---------------------------
+Waraq PDF is built to integrate with the open-source PDF engine from
+`storytold/pdfcraft`:
+
+  https://github.com/storytold/pdfcraft
+
+The upstream `storytold/pdfcraft` source code is dual-licensed under either:
+  - MIT License, or
+  - Apache License, Version 2.0
+
+at your option.
+
+Trademark & Brand Asset Exclusion
+---------------------------------
+All ArtCraft and PdfCraft trademarks, wordmarks, logos, and brand assets
+(including everything under `docs/brand/` in the upstream repository) are NOT
+open source and are intentionally excluded from this repository and from Waraq
+PDF builds.

@@ -126,9 +126,9 @@ Pin `storytold/pdfcraft` to a known commit/tag (via git dependency or submodule 
 
 1. **Phase 0 — Foundation & CI:** Android Gradle + Compose scaffold, `rust/waraq-core` UniFFI hello-world bridge, and GitHub Actions workflow producing a working installable `arm64-v8a` APK.
 2. **Phase 1 — Reader & Core Engine:** Pin PdfCraft engine crates, SAF open/save pipeline, tile-based page renderer, pinch-to-zoom, layouts (continuous/single/two-up), dark/light themes, bookmarks, page labels, text search & copy (`ClipboardManager`), `PrintManager`, Share Sheet, and `AUTO`/`MOBILE`/`TABLET` toggle.
-3. **Phase 2 — Organize, Combine/Split & Security:** Organize pages grid (select, rotate, delete, reorder, insert blank/from PDF), undo/redo history, Combine, Split, Extract, Document Properties editor, encrypted PDF opening & saving (RC4–AES-256).
-4. **Phase 3 — Markup, Forms & Layers:** Annotations/highlights/shapes/ink/stamps, threaded comments, interactive form filling, optional content layers toggle, attachments viewer/saver.
-5. **Phase 4 — OCR & Polish:** Built-in Rust OCR + confidence review screen, optional ML Kit second engine, image-to-PDF creation, Arabic/English localization polish, performance & memory profiling on real devices.
+3. **Phase 2 — Organize, Combine/Split, Convert & Security:** Organize pages grid (select, rotate, delete, reorder, insert blank/from PDF), undo/redo history, Combine, Split, Extract, **Export & Convert** (PDF → PNG/JPEG/TXT, Images/TXT → PDF), Document Properties editor, encrypted PDF opening & saving (RC4–AES-256).
+4. **Phase 3 — Markup, Forms, Layers & Office Export:** Annotations/highlights/shapes/ink/stamps, threaded comments, interactive form filling, optional content layers toggle, attachments viewer/saver, and **PDF → DOCX/PPTX/HTML/RTF export** (with clear fidelity warnings for complex/RTL documents, noting Office → PDF is not supported natively in upstream PdfCraft).
+5. **Phase 4 — OCR & Polish:** Built-in Rust OCR + confidence review screen, optional ML Kit second engine, Arabic/English localization polish, performance & memory profiling on real devices.
 
 ---
 
